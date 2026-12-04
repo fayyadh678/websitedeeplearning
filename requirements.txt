@@ -1,0 +1,5 @@
+fastapi
+uvicorn[standard]
+python-multipart
+inference-sdk>=1.5.0
+python-dotenv

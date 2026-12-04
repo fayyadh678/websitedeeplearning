@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+uploads/
+.next/
+node_modules/
+web/.next/
+web/node_modules/
+.agents/
+*-local.log
+*-local-error.log
