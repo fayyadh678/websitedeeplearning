@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Roboflow live workflow
+
+- Keep the Roboflow API key server-side in the repository-root `.env`; use the Next.js `/api/init-webrtc` proxy from browser code.
+- The live workflow uses the configured `image` input and `predictions` data output. Preserve camera-track and WebRTC connection cleanup.
+- Do not log raw workflow payloads; omit image, mask, and polygon payloads from the UI.

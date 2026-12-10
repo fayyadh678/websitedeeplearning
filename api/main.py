@@ -132,17 +132,17 @@ def health():
     return {"status": "ok", "model": MODEL_ID}
 
 
-@app.post("/api/infer-frame")
-async def infer_frame_endpoint(frame: UploadFile = File(...)):
-    if frame.content_type not in {"image/jpeg", "image/png", "image/webp"}:
-        raise HTTPException(status_code=415, detail="Frame kamera harus berupa gambar.")
-    raw = await frame.read(MAX_FRAME_BYTES + 1)
-    await frame.close()
+async def infer_uploaded_image(image: UploadFile):
+    if image.content_type not in {"image/jpeg", "image/png", "image/webp"}:
+        await image.close()
+        raise HTTPException(status_code=415, detail="Gunakan gambar JPG, PNG, atau WebP.")
+    raw = await image.read(MAX_FRAME_BYTES + 1)
+    await image.close()
     if len(raw) > MAX_FRAME_BYTES:
-        raise HTTPException(status_code=413, detail="Ukuran frame melebihi batas.")
+        raise HTTPException(status_code=413, detail="Ukuran gambar maksimal 8 MB.")
     decoded = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
     if decoded is None:
-        raise HTTPException(status_code=400, detail="Frame gambar tidak dapat dibaca.")
+        raise HTTPException(status_code=400, detail="Gambar tidak dapat dibaca.")
     client = get_client()
     try:
         return await run_in_threadpool(infer_and_annotate, client, decoded)
@@ -151,6 +151,16 @@ async def infer_frame_endpoint(frame: UploadFile = File(...)):
             status_code=502,
             detail="Inferensi Roboflow gagal. Periksa koneksi, API key, dan konfigurasi model.",
         ) from exc
+
+
+@app.post("/api/infer-image")
+async def infer_image_endpoint(image: UploadFile = File(...)):
+    return await infer_uploaded_image(image)
+
+
+@app.post("/api/infer-frame")
+async def infer_frame_endpoint(frame: UploadFile = File(...)):
+    return await infer_uploaded_image(frame)
 
 
 @app.post("/api/analyze")

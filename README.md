@@ -33,13 +33,13 @@ Local-first video dashboard for testing the Roboflow `jarak_all/1` object-detect
 
 5. Open <http://localhost:3000>.
 
-The API key stays in the local Python backend. The backend sends sampled video frames to Roboflow Serverless; the original video is removed after the request. Camera mode sends one JPEG frame about every 5 seconds while active. The browser asks for camera permission only after the user starts camera mode, and audio is never requested. Never add `.env` to source control or expose the key through a `NEXT_PUBLIC_` variable.
+The API key stays server-side in the root `.env`; the Python API and Next.js WebRTC proxy read it there. Image/video samples are sent to Roboflow Serverless. Camera mode uses the Roboflow WebRTC workflow through a same-origin Next.js proxy, so the key is not sent to the browser. The browser asks for camera permission only after the user starts camera mode, and audio is never requested. Never add `.env` to source control or expose the key through a `NEXT_PUBLIC_` variable.
 
 ## MVP limits
 
-- MP4 only, maximum 100 MB and 10 minutes.
-- Samples one frame every 5–30 seconds, with a maximum of 60 frames per video.
-- Camera mode runs at a roughly five-second sampling interval, subject to Roboflow response time and account rate limits; it is not full-frame-rate inference.
+- JPG, PNG, or WebP image uploads up to 8 MB; MP4 video uploads up to 100 MB and 10 minutes.
+- Video uploads sample one frame every 5–30 seconds, with a maximum of 60 frames per video.
+- Live camera uses WebRTC and requests the workflow's `predictions` data output.
 - Roboflow returns Kursi and Orang object detections. Occupied/available counts use bounding-box overlap and are estimates, not model labels or validated occupancy accuracy.
 - The web app shows annotated sample frames, not a complete annotated video.
 - The dataset ZIP contains training data, not model weights. Inference uses the hosted model ID `jarak_all/1`.

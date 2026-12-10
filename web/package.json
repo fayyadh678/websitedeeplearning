@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@roboflow/inference-sdk": "^0.4.0",
+    "dotenv": "^18.0.10",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
